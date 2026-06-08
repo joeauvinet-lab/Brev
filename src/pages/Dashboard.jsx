@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pencil, X, Maximize2, Check } from "lucide-react";
 import Header from "../components/Header";
+import Coachmark from "../components/Coachmark";
 import { INITIAL_GROUPS, MediaLogo } from "./Trieur";
 
 /* ============================================================
@@ -14,11 +15,11 @@ const YELLOW = "#FFBD00";
 const GRAY = "#9CA3AF";
 
 const MEDIA_STYLES = {
-  llm: { name: "La Lettre Du Musicien", bg: "#1f2230", italic: true, serif: true, size: 13 },
-  of:  { name: "ouest france",          bg: "#E53935", italic: true, sans: true,  size: 18, white: true },
-  lm:  { name: "Le Monde",              bg: "#1E47C7", italic: true, serif: true, size: 22, white: true },
-  rtl: { name: "RTL",                   bg: "#D52A1F", italic: false, sans: true, size: 26, bold: true, white: true },
-  fig: { name: "LE FIGARO",             bg: "#1E47C7", italic: true, serif: true, size: 18, white: true },
+  llm: { name: "La Lettre Du Musicien", bg: "#474747", kind: "llm" },
+  of:  { name: "ouest france",          bg: "#FF3333", kind: "of"  },
+  lm:  { name: "Le Monde",              bg: "#426AE8", kind: "lm"  },
+  rtl: { name: "RTL",                   bg: "#FF3333", kind: "rtl" },
+  fig: { name: "LE FIGARO",             bg: "#426AE8", kind: "fig" },
 };
 
 /* ─── Widget : Suivi de pige (timeline) ─────────────────────── */
@@ -402,39 +403,359 @@ function AddWidget({ onClick }) {
   );
 }
 
-/* ─── Widgets supplémentaires (placeholders pour la bibliothèque) ── */
-function RevenueWidget() {
+/* ─── Données paiements (partagées entre Revenue et Payments) ─── */
+const REVENUE_PAID = [
+  { amount: 420, media: "lm",  date: "02/08", label: "Reportage Brest" },
+  { amount: 650, media: "of",  date: "08/08", label: "Enquête littoral" },
+  { amount: 300, media: "rtl", date: "14/08", label: "Chronique éco" },
+  { amount: 500, media: "llm", date: "21/08", label: "Portrait violoniste" },
+  { amount: 1000, media: "fig", date: "27/08", label: "Dossier culture" },
+];
+const REVENUE_PENDING = [
+  { amount: 100, media: "of",  due: "05/09", label: "Brève agriculture" },
+  { amount: 235, media: "lm",  due: "12/09", label: "Tribune climat" },
+  { amount: 500, media: "llm", due: "18/09", label: "Critique festival" },
+  { amount: 180, media: "rtl", due: "25/09", label: "Édito radio" },
+  { amount: 320, media: "fig", due: "30/09", label: "Reportage rentrée" },
+  { amount: 75,  media: "of",  due: "—",     label: "Pige rapide" },
+];
+
+function fmtEUR(n) {
+  return n.toLocaleString("fr-FR").replace(/ /g, " ") + " €";
+}
+
+/* ─── Widget : Revenus du mois (cliquable → modal détail) ─── */
+function RevenueWidget({ size = "S" }) {
+  const [open, setOpen] = useState(false);
+
+  const totalPaid = REVENUE_PAID.reduce((s, p) => s + p.amount, 0);
+  const totalPending = REVENUE_PENDING.reduce((s, p) => s + p.amount, 0);
+  const bars = [14, 22, 18, 30, 24, 32, 28];
+  const isLarge = size === "L";
+
   return (
-    <Card className="bg-white p-4 flex flex-col">
-      <p className="font-syne font-bold text-[12px] text-black/70 mb-1">
-        Revenus du mois
-      </p>
-      <p className="font-syne font-extrabold text-black text-[32px] leading-none">
-        2 870 €
-      </p>
-      <p
-        className="mt-1 text-[11px]"
-        style={{ fontFamily: "'Cascadia Code', monospace", color: "#22C55E" }}
+    <>
+      <Card
+        as="button"
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+        className="bg-white overflow-hidden flex flex-col text-left w-full h-full"
+        style={{ cursor: "pointer" }}
       >
-        +18% vs juillet
-      </p>
+        {/* Bandeau titre — même DA que PaymentsWidget */}
+        <div className="bg-[#C5BDFB] px-3 py-2 text-center">
+          <span className="font-syne text-[13px] font-bold text-black leading-tight block">
+            revenus<br />du mois
+          </span>
+        </div>
+
+        {/* Corps : montant en Cascadia, comparaison, sparkline */}
+        <div className="flex-1 flex flex-col justify-between px-3 py-3">
+          <div>
+            <div
+              className="font-bold text-black leading-none"
+              style={{
+                fontFamily: "'Cascadia Code', monospace",
+                fontSize: isLarge ? 30 : 24,
+                letterSpacing: -0.5,
+              }}
+            >
+              {fmtEUR(totalPaid)}
+            </div>
+            <div
+              className="mt-1 flex items-center gap-1.5"
+              style={{ fontFamily: "'Cascadia Code', monospace", fontSize: 10.5 }}
+            >
+              <span style={{ color: "#22C55E", fontWeight: 700 }}>↗ +18%</span>
+              <span style={{ color: "#6B7280" }}>vs juillet</span>
+            </div>
+            <div
+              className="mt-1"
+              style={{
+                fontFamily: "'Cascadia Code', monospace",
+                fontSize: 10.5,
+                color: "#8C58FA",
+                fontWeight: 700,
+              }}
+            >
+              {fmtEUR(totalPending)} en attente
+            </div>
+          </div>
+
+          {/* Sparkline */}
+          <div className="mt-2 flex items-end gap-1" aria-hidden>
+            {bars.map((h, i) => (
+              <span
+                key={i}
+                className="flex-1"
+                style={{
+                  height: h * (isLarge ? 1.6 : 1.1),
+                  background: i === bars.length - 1 ? "#8C58FA" : "#C5BDFB",
+                  borderRadius: 2,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </Card>
+
+      {open && (
+        <RevenueModal
+          onClose={() => setOpen(false)}
+          paid={REVENUE_PAID}
+          pending={REVENUE_PENDING}
+          totalPaid={totalPaid}
+          totalPending={totalPending}
+        />
+      )}
+    </>
+  );
+}
+
+/* ─── Modal détail paiements (bottom sheet) ─── */
+function RevenueModal({ onClose, paid, pending, totalPaid, totalPending }) {
+  const [tab, setTab] = useState("paid");
+  const rows = tab === "paid" ? paid : pending;
+  const accent = tab === "paid" ? "#22C55E" : "#8C58FA";
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex flex-col justify-end"
+      style={{ maxWidth: 430, margin: "0 auto" }}
+    >
+      <button
+        type="button"
+        aria-label="Fermer"
+        onClick={onClose}
+        className="absolute inset-0"
+        style={{ background: "rgba(0,0,0,0.45)" }}
+      />
       <div
-        className="mt-3 h-12 flex items-end gap-1.5"
-        aria-hidden
+        className="relative bg-white flex flex-col"
+        style={{
+          borderTopLeftRadius: 18,
+          borderTopRightRadius: 18,
+          maxHeight: "82vh",
+          boxShadow: "0 -8px 32px rgba(0,0,0,0.25)",
+        }}
       >
-        {[14, 22, 18, 30, 24, 32, 28].map((h, i) => (
+        {/* Poignée */}
+        <div className="flex justify-center pt-2 pb-1">
           <span
-            key={i}
-            className="flex-1"
-            style={{
-              height: h * 1.4,
-              background: i === 6 ? "#8C58FA" : "#C5BDFB",
-              borderRadius: 4,
-            }}
+            className="block rounded-full"
+            style={{ width: 44, height: 4, background: "#D1D5DB" }}
           />
-        ))}
+        </div>
+
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 pb-2">
+          <span className="w-9" />
+          <h2 className="font-display text-[17px] font-bold text-black">
+            Suivi des paiements
+          </h2>
+          <button
+            onClick={onClose}
+            aria-label="Fermer"
+            className="w-9 h-9 flex items-center justify-center"
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        {/* Totaux côte à côte */}
+        <div className="flex gap-2 px-4 mb-3">
+          <button
+            type="button"
+            onClick={() => setTab("paid")}
+            className="flex-1 px-3 py-3 text-left"
+            style={{
+              background: tab === "paid" ? "#F0FDF4" : "#F9FAFB",
+              border: `2px solid ${tab === "paid" ? "#22C55E" : "transparent"}`,
+              borderRadius: 12,
+              transition: "all 150ms ease",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "'Cascadia Code', monospace",
+                fontSize: 10,
+                color: "#6B7280",
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+              }}
+            >
+              reçus
+            </div>
+            <div
+              className="font-syne font-extrabold text-black mt-0.5"
+              style={{ fontSize: 20, lineHeight: 1, fontFamily: "'Cascadia Code', monospace" }}
+            >
+              {fmtEUR(totalPaid)}
+            </div>
+            <div
+              style={{
+                fontFamily: "'Cascadia Code', monospace",
+                fontSize: 10,
+                color: "#6B7280",
+                marginTop: 2,
+              }}
+            >
+              {paid.length} pige{paid.length > 1 ? "s" : ""}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab("pending")}
+            className="flex-1 px-3 py-3 text-left"
+            style={{
+              background: tab === "pending" ? "#F5F3FF" : "#F9FAFB",
+              border: `2px solid ${tab === "pending" ? "#8C58FA" : "transparent"}`,
+              borderRadius: 12,
+              transition: "all 150ms ease",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "'Cascadia Code', monospace",
+                fontSize: 10,
+                color: "#6B7280",
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+              }}
+            >
+              en attente
+            </div>
+            <div
+              className="font-syne font-extrabold text-black mt-0.5"
+              style={{ fontSize: 20, lineHeight: 1, fontFamily: "'Cascadia Code', monospace" }}
+            >
+              {fmtEUR(totalPending)}
+            </div>
+            <div
+              style={{
+                fontFamily: "'Cascadia Code', monospace",
+                fontSize: 10,
+                color: "#6B7280",
+                marginTop: 2,
+              }}
+            >
+              {pending.length} pige{pending.length > 1 ? "s" : ""}
+            </div>
+          </button>
+        </div>
+
+        {/* Liste détail */}
+        <div className="overflow-y-auto px-4 pb-6">
+          <div
+            style={{
+              fontFamily: "'Cascadia Code', monospace",
+              fontSize: 11,
+              color: "#6B7280",
+              textTransform: "uppercase",
+              letterSpacing: 0.5,
+              marginBottom: 8,
+              paddingLeft: 4,
+            }}
+          >
+            {tab === "paid" ? "Réglés en août" : "À recevoir"}
+          </div>
+          <div
+            style={{
+              border: "1px solid #E5E7EB",
+              borderRadius: 12,
+              overflow: "hidden",
+            }}
+          >
+            {rows.map((r, i) => {
+              const style = MEDIA_STYLES[r.media];
+              return (
+                <div
+                  key={i}
+                  className="flex items-center"
+                  style={{
+                    borderBottom:
+                      i < rows.length - 1 ? "1px solid #F1F2F4" : "none",
+                    minHeight: 56,
+                  }}
+                >
+                  {/* Bandeau média avec vrai logo */}
+                  <div
+                    className="flex items-center justify-center px-2"
+                    style={{
+                      background: style.bg,
+                      minWidth: 96,
+                      alignSelf: "stretch",
+                    }}
+                  >
+                    <MediaLogo
+                      kind={style.kind}
+                      name={style.name}
+                      width={r.media === "lm" ? 72 : r.media === "of" ? 84 : r.media === "rtl" ? 52 : r.media === "fig" ? 72 : 80}
+                    />
+                  </div>
+
+                  {/* Détail */}
+                  <div className="flex-1 px-3 py-2 min-w-0">
+                    <div
+                      className="font-syne font-bold text-black truncate"
+                      style={{ fontSize: 13 }}
+                    >
+                      {r.label}
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: "'Cascadia Code', monospace",
+                        fontSize: 10.5,
+                        color: "#6B7280",
+                        marginTop: 1,
+                      }}
+                    >
+                      {tab === "paid"
+                        ? `payé le ${r.date}`
+                        : r.due === "—"
+                        ? "échéance non fixée"
+                        : `échéance ${r.due}`}
+                    </div>
+                  </div>
+
+                  {/* Montant */}
+                  <div
+                    className="pr-3 text-right"
+                    style={{
+                      fontFamily: "'Cascadia Code', monospace",
+                      fontWeight: 700,
+                      fontSize: 15,
+                      color: accent,
+                      minWidth: 70,
+                    }}
+                  >
+                    {fmtEUR(r.amount)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div
+            className="mt-4"
+            style={{
+              fontFamily: "'Cascadia Code', monospace",
+              fontSize: 10.5,
+              color: "#9CA3AF",
+              textAlign: "center",
+            }}
+          >
+            {tab === "paid"
+              ? "Données indicatives — synchronise tes factures pour automatiser le suivi."
+              : "Touche un montant pour relancer le média concerné."}
+          </div>
+        </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -633,23 +954,14 @@ function PaymentsWidget({ size = "S" }) {
               {r.amount}
             </div>
             <div
-              className="flex-1 flex items-center justify-center px-1"
-              style={{ background: MEDIA_STYLES[r.media].bg, color: "white" }}
+              className="flex-1 flex items-center justify-center px-2"
+              style={{ background: MEDIA_STYLES[r.media].bg }}
             >
-              <span
-                style={{
-                  fontFamily: MEDIA_STYLES[r.media].serif
-                    ? "'Times New Roman', serif"
-                    : "system-ui, sans-serif",
-                  fontStyle: MEDIA_STYLES[r.media].italic ? "italic" : "normal",
-                  fontWeight: 700,
-                  fontSize: r.media === "llm" ? 9 : 13,
-                  textAlign: "center",
-                  lineHeight: 1.1,
-                }}
-              >
-                {MEDIA_STYLES[r.media].name}
-              </span>
+              <MediaLogo
+                kind={MEDIA_STYLES[r.media].kind}
+                name={MEDIA_STYLES[r.media].name}
+                width={r.media === "lm" ? 70 : r.media === "of" ? 80 : r.media === "rtl" ? 50 : r.media === "fig" ? 70 : 80}
+              />
             </div>
           </div>
         ))}
@@ -736,7 +1048,7 @@ const WIDGETS = {
     desc: "Total facturé + évolution + sparkline",
     defaultSize: "S",
     sizes: ["S", "L"],
-    render: () => <RevenueWidget />,
+    render: (size) => <RevenueWidget size={size} />,
   },
   calendar: {
     title: "Deadlines à venir",
@@ -910,6 +1222,13 @@ export default function Dashboard({ navigate }) {
           placed={layout.map((w) => w.type)}
         />
       )}
+
+      <Coachmark
+        id="dashboard"
+        position="bottom"
+        title="Ton tableau de bord, à ta sauce"
+        text="Touche le crayon en bas à droite pour passer en mode édition : tu peux ajouter, déplacer, redimensionner ou supprimer chaque widget."
+      />
     </div>
   );
 }

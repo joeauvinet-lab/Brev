@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Paperclip, X } from "lucide-react";
 import Header from "../components/Header";
+import Coachmark from "../components/Coachmark";
 import { INITIAL_GROUPS } from "./Trieur";
 
 /* ────────────────────────────────────────────────────────────
@@ -1112,6 +1113,13 @@ export default function Messagerie({ params = {}, navigate }) {
           ))}
         </div>
       </div>
+
+      <Coachmark
+        id="messagerie"
+        position="bottom"
+        title="Tes discussions entre pigistes"
+        text="Touche une conversation pour l'ouvrir. Dans le chat, le trombone te permet de partager une fiche contact à un autre pigiste en un geste."
+      />
     </div>
   );
 }

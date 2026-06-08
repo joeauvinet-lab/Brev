@@ -35,6 +35,7 @@ function LinkIcon({ size = 16, className = "" }) {
   );
 }
 import Header from "../components/Header";
+import Coachmark from "../components/Coachmark";
 
 /* ============================================================
  * BREV — Trieur (Contacts)
@@ -2984,6 +2985,23 @@ export default function Trieur({ navigate, params = {} }) {
 
   if (opened) {
     return (
+      <>
+      {opened.kind === "media" && (
+        <Coachmark
+          id="trieur-media"
+          position="bottom"
+          title="Fiche média — remplie par la communauté"
+          text="Ces infos sont alimentées par tous les pigistes qui bossent avec ce média. Sers-toi des 👍 / 👎 à côté de chaque info pour valider ou contester : la jauge se met à jour en direct et c'est ce qui rend la fiche fiable pour tout le monde."
+        />
+      )}
+      {opened.kind === "contact" && (
+        <Coachmark
+          id="trieur-redac"
+          position="bottom"
+          title="Fiche rédacteur — propre à toi"
+          text="À la différence de la fiche média, celle-ci est individuelle : tes coordonnées, tes échanges, ton historique avec cette personne. Touche la languette colorée en haut pour revenir à la fiche collective de son média."
+        />
+      )}
       <DetailOverlay
         kind={opened.kind}
         data={opened.data}
@@ -3032,6 +3050,7 @@ export default function Trieur({ navigate, params = {} }) {
         }}
         onClose={() => setOpened(null)}
       />
+      </>
     );
   }
 
@@ -3285,6 +3304,13 @@ export default function Trieur({ navigate, params = {} }) {
           }}
         />
       )}
+
+      <Coachmark
+        id="trieur"
+        position="bottom"
+        title="Ton carnet de contacts"
+        text="Chaque intercalaire coloré est un média. Touche-le pour ouvrir sa fiche et voir tous tes contacts qui y travaillent."
+      />
     </div>
   );
 }

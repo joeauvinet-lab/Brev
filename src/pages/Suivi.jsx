@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Search, Sliders } from "lucide-react";
 import Header from "../components/Header";
-import { INITIAL_GROUPS } from "./Trieur";
+import Coachmark from "../components/Coachmark";
+import { INITIAL_GROUPS, MediaLogo } from "./Trieur";
 
 /* ────────────────────────────────────────────────────────────
  * SUIVIS — data-design heatmap
@@ -84,6 +85,8 @@ function getAllRedacteurs() {
         mediaId: g.id,
         mediaName: g.media.name,
         mediaColor: g.media.color,
+        mediaLogoStyle: g.media.logoStyle,
+        mediaLogoUrl: g.media.logoUrl,
         stats: makeMockStats(id),
       });
     }
@@ -124,6 +127,8 @@ function groupByMedia(redacs) {
         id: r.mediaId,
         mediaName: r.mediaName,
         mediaColor: r.mediaColor,
+        mediaLogoStyle: r.mediaLogoStyle,
+        mediaLogoUrl: r.mediaLogoUrl,
         members: [],
       });
     }
@@ -153,6 +158,8 @@ function groupByMedia(redacs) {
       id: g.id,
       mediaName: g.mediaName,
       mediaColor: g.mediaColor,
+      mediaLogoStyle: g.mediaLogoStyle,
+      mediaLogoUrl: g.mediaLogoUrl,
       memberCount: g.members.length,
       stats,
     };
@@ -191,6 +198,8 @@ export default function Suivi() {
           mediaId: m.id,
           mediaName: m.mediaName,
           mediaColor: m.mediaColor,
+          mediaLogoStyle: m.mediaLogoStyle,
+          mediaLogoUrl: m.mediaLogoUrl,
           memberCount: m.memberCount,
           stats: m.stats,
         });
@@ -215,6 +224,8 @@ export default function Suivi() {
             mediaId: m.id,
             mediaName: m.mediaName,
             mediaColor: m.mediaColor,
+            mediaLogoStyle: m.mediaLogoStyle,
+            mediaLogoUrl: m.mediaLogoUrl,
             prenom: r.prenom,
             nom: r.nom,
             stats,
@@ -411,6 +422,13 @@ export default function Suivi() {
         </div>
 
       </div>
+
+      <Coachmark
+        id="suivi"
+        position="bottom"
+        title="Vue d'ensemble de tes propositions"
+        text="Chaque case croise un thème (lignes) et un média (colonnes). Plus c'est vert, mieux tu y passes ; plus c'est rouge, plus tu y as essuyé des refus. Touche un média pour voir le détail par rédacteur."
+      />
     </div>
   );
 }
@@ -432,18 +450,18 @@ function MediaHeader({ media, width, height, onClick }) {
       aria-label={`Déplier les rédacteurs de ${media.mediaName}`}
     >
       <div
-        className="w-full flex items-center justify-center"
+        className="w-full flex items-center justify-center px-1"
         style={{
-          height: 26,
+          height: 34,
           background: media.mediaColor,
-          color: "white",
-          fontFamily: "'Cascadia Code', monospace",
-          fontSize: 11,
-          fontWeight: 700,
-          letterSpacing: "0.04em",
         }}
       >
-        <MediaLabel name={media.mediaName} />
+        <MediaLogo
+          kind={media.mediaLogoStyle}
+          name={media.mediaName}
+          logoUrl={media.mediaLogoUrl}
+          width={media.mediaLogoStyle === "lm" || media.mediaLogoStyle === "fig" ? 70 : media.mediaLogoStyle === "of" ? 80 : media.mediaLogoStyle === "rtl" ? 46 : 78}
+        />
       </div>
       <div
         className="flex-1 flex items-center justify-center gap-1 px-2 text-center"
@@ -483,21 +501,21 @@ function RedacHeader({ redac, width, height, isFirstOfMedia, isLastOfMedia, onCl
       aria-label={`Replier les rédacteurs de ${redac.mediaName}`}
     >
       <div
-        className="w-full flex items-center justify-center relative"
+        className="w-full flex items-center justify-center relative px-1"
         style={{
-          height: 26,
+          height: 34,
           background: redac.mediaColor,
-          color: "white",
-          fontFamily: "'Cascadia Code', monospace",
-          fontSize: 11,
-          fontWeight: 700,
-          letterSpacing: "0.04em",
         }}
       >
-        {/* le nom du média n'apparaît qu'au-dessus du 1er rédacteur,
+        {/* le logo du média n'apparaît qu'au-dessus du 1er rédacteur,
             les suivants ont juste la bande couleur (groupe visuel) */}
         {isFirstOfMedia ? (
-          <MediaLabel name={redac.mediaName} />
+          <MediaLogo
+            kind={redac.mediaLogoStyle}
+            name={redac.mediaName}
+            logoUrl={redac.mediaLogoUrl}
+            width={redac.mediaLogoStyle === "lm" || redac.mediaLogoStyle === "fig" ? 60 : redac.mediaLogoStyle === "of" ? 70 : redac.mediaLogoStyle === "rtl" ? 40 : 70}
+          />
         ) : (
           <span style={{ opacity: 0 }}>·</span>
         )}

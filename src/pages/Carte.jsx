@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, useMap, useMapEvent } from "react-leaf
 import L from "leaflet";
 import { X, Link as LinkIconLucide, Mail, Search, SlidersHorizontal } from "lucide-react";
 import Header from "../components/Header";
+import Coachmark from "../components/Coachmark";
 
 /* ────────────────────────────────────────────────────────────
  * Carte interactive du monde — source OpenStreetMap
@@ -1147,6 +1148,13 @@ export default function Carte({ navigate }) {
           resultCount={filteredPigistes.length}
         />
       )}
+
+      <Coachmark
+        id="carte"
+        position="top"
+        title="Trouve des pigistes et des collectifs"
+        text="Tape une ville, un thème ou une compétence dans la barre de recherche — la carte t'emmène directement au bon endroit. Touche un marqueur pour ouvrir la fiche."
+      />
     </div>
   );
 }
