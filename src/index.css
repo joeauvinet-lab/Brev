@@ -1,0 +1,74 @@
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brev-violet: #8C58FA;
+    --brev-violet-light: #C5BDFB;
+    --brev-yellow: #FFBD00;
+    --brev-shadow: 0 8px 32px rgba(108, 99, 255, 0.2);
+    --font-display: "Syne", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+    --font-body: "Hiragino Kaku Gothic ProN", "Hiragino Sans", -apple-system, system-ui, sans-serif;
+  }
+  * {
+    -webkit-tap-highlight-color: transparent;
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--brev-violet);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  #root {
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100svh;
+    position: relative;
+    background: var(--brev-violet);
+  }
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  button, a {
+    transition: all 200ms ease;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .grid-bg,
+  .brev-grid {
+    background-color: var(--brev-violet);
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  .brev-grid-light {
+    background-color: var(--brev-violet-light);
+    background-image:
+      linear-gradient(rgba(140, 88, 250, 0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140, 88, 250, 0.18) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .brev-card {
+    border-radius: 7px;
+    box-shadow: var(--brev-shadow);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .brev-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(108, 99, 255, 0.3);
+  }
+  .font-syne { font-family: var(--font-display); }
+}
